@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hedwin Life OS</title>
+
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #111827;
+      color: white;
+    }
+
+    header {
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      background: #1f2937;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    input {
+      padding: 8px;
+      margin-top: 5px;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin-top: 5px;
+      background: #2563eb;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+
+    .card {
+      background: #1f2937;
+      padding: 15px;
+      margin-bottom: 15px;
+      border-radius: 8px;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>Hedwin Life OS</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Login</h3>
+    <input type="password" id="password" placeholder="Masukkan password">
+    <button onclick="login()">Login</button>
+    <p id="loginStatus"></p>
+  </div>
+
+  <div id="app" style="display:none">
+
+    <div class="card">
+      <h3>Keuangan</h3>
+      <input type="number" id="financeInput" placeholder="Nominal">
+      <button onclick="addFinance()">Tambah</button>
+      <p>Total Saldo: Rp <span id="total">0</span></p>
+      <canvas id="financeChart"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Pendidikan</h3>
+      <input type="text" id="eduInput" placeholder="Target akademik">
+      <button onclick="addEducation()">Tambah</button>
+      <ul id="eduList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>Pekerjaan</h3>
+      <input type="text" id="workInput" placeholder="Tugas kerja">
+      <button onclick="addWork()">Tambah</button>
+      <ul id="workList"></ul>
+    </div>
+
+    <div class="card">
+      <h3>Kesehatan</h3>
+      <input type="number" id="waterInput" placeholder="Minum air (ml)">
+      <button onclick="saveWater()">Simpan</button>
+      <p id="waterResult"></p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let financeData = JSON.parse(localStorage.getItem("finance")) || [];
+  let total = financeData.reduce((a,b)=>a+b,0);
+
+  function login() {
+    const pass = document.getElementById("password").value;
+    if(pass === "12345"){
+      document.getElementById("app").style.display="block";
+      document.getElementById("loginStatus").innerText="Login Berhasil";
+    } else {
+      document.getElementById("loginStatus").innerText="Password Salah";
+    }
+  }
+
+  function addFinance(){
+    const val = Number(document.getElementById("financeInput").value);
+    if(!val) return;
+
+    financeData.push(val);
+    localStorage.setItem("finance", JSON.stringify(financeData));
+
+    total += val;
+    document.getElementById("total").innerText = total;
+
+    updateChart();
+  }
+
+  function addEducation(){
+    const val = document.getElementById("eduInput").value;
+    if(!val) return;
+    document.getElementById("eduList").innerHTML += "<li>"+val+"</li>";
+  }
+
+  function addWork(){
+    const val = document.getElementById("workInput").value;
+    if(!val) return;
+    document.getElementById("workList").innerHTML += "<li>"+val+"</li>";
+  }
+
+  function saveWater(){
+    const val = document.getElementById("waterInput").value;
+    document.getElementById("waterResult").innerText="Minum: "+val+" ml";
+  }
+
+  let chart;
+  function updateChart(){
+    if(chart) chart.destroy();
+    chart = new Chart(document.getElementById("financeChart"), {
+      type: "bar",
+      data: {
+        labels: financeData.map((_,i)=>"Transaksi "+(i+1)),
+        datasets: [{
+          label: "Keuangan",
+          data: financeData
+        }]
+      }
+    });
+  }
+
+  document.getElementById("total").innerText = total;
+  updateChart();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
+
+</body>
+</html>
